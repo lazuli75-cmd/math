@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이차함수 포물선 공 던지기 게임</title>
+<style>
+body{font-family:Arial,sans-serif;text-align:center;background:#f4f6f8;margin:20px}
+canvas{background:#fff;border:2px solid #333}
+.controls{margin:15px}
+input{width:70px;padding:5px}
+button{padding:8px 14px}
+#message{font-size:20px;font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>🎯 이차함수 포물선 공 던지기 게임</h1>
+<p>a, b, c 값을 조절하여 목표물을 맞혀보세요.</p>
+
+<div class="controls">
+y =
+<input id="a" type="number" step="0.1" value="-0.2">x² +
+<input id="b" type="number" step="0.1" value="2">x +
+<input id="c" type="number" step="0.1" value="0">
+<button onclick="shoot()">발사</button>
+<button onclick="newTarget()">새 목표</button>
+</div>
+
+<canvas id="gameCanvas" width="900" height="520"></canvas>
+<div id="message"></div>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const scale=50;
+
+let target={x:8,y:0,r:12};
+
+function toCanvasX(x){return x*scale+50;}
+function toCanvasY(y){return canvas.height-50-y*scale;}
+
+function drawScene(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ ctx.strokeStyle="#ddd";
+ for(let x=0;x<=16;x++){
+  ctx.beginPath();
+  ctx.moveTo(toCanvasX(x),0);
+  ctx.lineTo(toCanvasX(x),canvas.height);
+  ctx.stroke();
+ }
+
+ for(let y=0;y<=9;y++){
+  ctx.beginPath();
+  ctx.moveTo(0,toCanvasY(y));
+  ctx.lineTo(canvas.width,toCanvasY(y));
+  ctx.stroke();
+ }
+
+ ctx.strokeStyle="black";
+ ctx.beginPath();
+ ctx.moveTo(50,0);
+ ctx.lineTo(50,canvas.height);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(0,toCanvasY(0));
+ ctx.lineTo(canvas.width,toCanvasY(0));
+ ctx.stroke();
+
+ ctx.fillStyle="red";
+ ctx.beginPath();
+ ctx.arc(toCanvasX(target.x),toCanvasY(target.y),target.r,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.font="16px Arial";
+ ctx.fillText("목표",toCanvasX(target.x)-15,toCanvasY(target.y)-20);
+}
+
+function newTarget(){
+ target.x=Math.floor(Math.random()*8)+6;
+ drawScene();
+ document.getElementById("message").innerText="새 목표가 생성되었습니다.";
+}
+
+function shoot(){
+ drawScene();
+
+ const a=parseFloat(document.getElementById("a").value);
+ const b=parseFloat(document.getElementById("b").value);
+ const c=parseFloat(document.getElementById("c").value);
+
+ let hit=false;
+
+ ctx.strokeStyle="blue";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+
+ for(let x=0;x<=16;x+=0.02){
+   const y=a*x*x+b*x+c;
+   const cx=toCanvasX(x);
+   const cy=toCanvasY(y);
+
+   if(x===0) ctx.moveTo(cx,cy);
+   else ctx.lineTo(cx,cy);
+
+   const dx=cx-toCanvasX(target.x);
+   const dy=cy-toCanvasY(target.y);
+
+   if(Math.sqrt(dx*dx+dy*dy)<target.r){
+      hit=true;
+   }
+ }
+
+ ctx.stroke();
+
+ const msg=document.getElementById("message");
+ if(hit){
+   msg.style.color="green";
+   msg.innerText="🎉 성공! 목표물을 맞혔습니다!";
+ }else{
+   msg.style.color="red";
+   msg.innerText="❌ 실패! 계수를 조정해 보세요.";
+ }
+}
+
+drawScene();
+</script>
+</body>
+</html>
